@@ -1,0 +1,1750 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Alisa Ale | Cyber Systems</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Space+Grotesk:wght@300;400;500;600;700&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --hacker-green: #00ff41;
+            --matrix-green: #00cc33;
+            --cyber-purple: #7c3aed;
+            --terminal-bg: #0a0a0a;
+            --cyber-blue: #00ffff;
+            --cyber-pink: #ff00ff;
+            --text: #f8fafc;
+            --text-muted: #94a3b8;
+            --glow-intensity: 0.6;
+            --scan-speed: 15s;
+        }
+
+        html {
+            scroll-behavior: smooth;
+            overflow-x: hidden;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            color: var(--text);
+            background: var(--terminal-bg);
+            overflow-x: hidden;
+            position: relative;
+            cursor: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32"><circle cx="16" cy="16" r="14" fill="none" stroke="%2300ff41" stroke-width="2"/><circle cx="16" cy="16" r="2" fill="%2300ff41"/></svg>'), auto;
+        }
+
+        #matrixRain {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: -2;
+            opacity: 0.1;
+        }
+
+        .scanlines {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(to bottom, transparent 50%, rgba(0, 255, 65, 0.03) 50%);
+            background-size: 100% 4px;
+            z-index: 9999;
+            pointer-events: none;
+            animation: scanline var(--scan-speed) linear infinite;
+        }
+
+        .glitch-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="100" height="100" opacity="0.02"><path d="M0,0 L100,0 L100,100 L0,100 Z" fill="none" stroke="%2300ff41" stroke-width="1"/></svg>');
+            z-index: -1;
+            pointer-events: none;
+            opacity: 0.3;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 0 30px;
+            position: relative;
+            z-index: 10;
+        }
+
+        section {
+            position: relative;
+            padding: 120px 0;
+            overflow: hidden;
+        }
+
+        .terminal-box {
+            background: rgba(10, 10, 10, 0.85);
+            border: 1px solid var(--hacker-green);
+            border-radius: 0;
+            box-shadow: 0 0 30px rgba(0, 255, 65, 0.3),
+                        inset 0 0 30px rgba(0, 255, 65, 0.1);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .terminal-box::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 2px;
+            background: linear-gradient(90deg, transparent, var(--hacker-green), transparent);
+            animation: scanline-horizontal 3s linear infinite;
+        }
+
+        @keyframes scanline {
+            0% { transform: translateY(-100%); }
+            100% { transform: translateY(100%); }
+        }
+
+        @keyframes scanline-horizontal {
+            0% { transform: translateX(-100%); }
+            100% { transform: translateX(100%); }
+        }
+
+        .binary-clock {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            font-family: 'Share Tech Mono', monospace;
+            color: var(--hacker-green);
+            font-size: 14px;
+            z-index: 10000;
+            background: rgba(0, 0, 0, 0.7);
+            padding: 10px;
+            border: 1px solid var(--hacker-green);
+        }
+
+        header {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            z-index: 1000;
+            padding: 15px 0;
+            background: rgba(10, 10, 10, 0.9);
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid rgba(0, 255, 65, 0.2);
+            transition: all 0.3s;
+        }
+
+        header.scrolled {
+            background: rgba(10, 10, 10, 0.95);
+            box-shadow: 0 5px 30px rgba(0, 255, 65, 0.2);
+        }
+
+        .nav-container {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo-container {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            text-decoration: none;
+        }
+
+        .logo-img {
+            width: 50px;
+            height: 50px;
+            border-radius: 8px;
+            overflow: hidden;
+            position: relative;
+            background: linear-gradient(135deg, var(--hacker-green), var(--cyber-blue));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            animation: logo-pulse 2s infinite;
+        }
+
+        @keyframes logo-pulse {
+            0%, 100% { box-shadow: 0 0 10px var(--hacker-green); }
+            50% { box-shadow: 0 0 20px var(--hacker-green); }
+        }
+
+        .logo-text {
+            font-family: 'Share Tech Mono', monospace;
+            font-weight: 700;
+            font-size: 32px;
+            color: var(--hacker-green);
+            text-shadow: 0 0 10px var(--hacker-green);
+        }
+
+        .nav-links {
+            display: flex;
+            list-style: none;
+            gap: 40px;
+        }
+
+        .nav-links a {
+            color: var(--text);
+            text-decoration: none;
+            font-family: 'Share Tech Mono', monospace;
+            font-size: 14px;
+            padding: 5px 0;
+            position: relative;
+            transition: all 0.3s;
+        }
+
+        .nav-links a::before {
+            content: '>';
+            position: absolute;
+            left: -20px;
+            opacity: 0;
+            transition: all 0.3s;
+            color: var(--hacker-green);
+        }
+
+        .nav-links a:hover::before {
+            opacity: 1;
+            left: -15px;
+        }
+
+        .nav-links a:hover {
+            color: var(--hacker-green);
+            text-shadow: 0 0 10px var(--hacker-green);
+        }
+
+        .mobile-menu-btn {
+            display: none;
+            background: none;
+            border: 1px solid var(--hacker-green);
+            color: var(--hacker-green);
+            width: 40px;
+            height: 40px;
+            cursor: pointer;
+            font-size: 20px;
+        }
+
+        .hero {
+            height: 100vh;
+            display: flex;
+            align-items: center;
+            position: relative;
+        }
+
+        .hero-content {
+            max-width: 800px;
+        }
+
+        .hero-title {
+            font-size: 4.5rem;
+            line-height: 1.1;
+            margin-bottom: 30px;
+            font-family: 'Space Grotesk', sans-serif;
+        }
+
+        .cyber-text {
+            color: transparent;
+            background: linear-gradient(45deg, var(--hacker-green), var(--cyber-blue), var(--cyber-pink));
+            -webkit-background-clip: text;
+            background-clip: text;
+            background-size: 300% 300%;
+            animation: cyber-gradient 3s ease infinite;
+        }
+
+        @keyframes cyber-gradient {
+            0%, 100% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+        }
+
+        .hero-subtitle {
+            font-size: 1.2rem;
+            color: var(--text-muted);
+            margin-bottom: 40px;
+            font-family: 'Share Tech Mono', monospace;
+            border-left: 3px solid var(--hacker-green);
+            padding-left: 20px;
+        }
+
+        .hacker-terminal {
+            background: rgba(10, 10, 10, 0.9);
+            border: 1px solid var(--hacker-green);
+            margin-top: 50px;
+            max-width: 800px;
+        }
+
+        .terminal-header {
+            background: rgba(0, 255, 65, 0.1);
+            padding: 10px 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            border-bottom: 1px solid var(--hacker-green);
+        }
+
+        .terminal-dot {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+        }
+
+        .terminal-dot.red { background: #ff5f56; }
+        .terminal-dot.yellow { background: #ffbd2e; }
+        .terminal-dot.green { background: #27ca3f; }
+
+        .terminal-title {
+            font-family: 'Share Tech Mono', monospace;
+            color: var(--hacker-green);
+            margin-left: 20px;
+        }
+
+        .terminal-body {
+            padding: 20px;
+            min-height: 200px;
+        }
+
+        .terminal-output {
+            margin-bottom: 20px;
+        }
+
+        .terminal-output p {
+            font-family: 'Share Tech Mono', monospace;
+            color: var(--hacker-green);
+            margin-bottom: 10px;
+            line-height: 1.5;
+        }
+
+        .typing {
+            border-right: 2px solid var(--hacker-green);
+            animation: blink 1s infinite;
+            white-space: nowrap;
+            overflow: hidden;
+        }
+
+        @keyframes blink {
+            0%, 100% { border-color: var(--hacker-green); }
+            50% { border-color: transparent; }
+        }
+
+        .terminal-input {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .prompt {
+            color: var(--hacker-green);
+            font-family: 'Share Tech Mono', monospace;
+        }
+
+        #terminal-input {
+            background: transparent;
+            border: none;
+            color: var(--hacker-green);
+            font-family: 'Share Tech Mono', monospace;
+            font-size: 16px;
+            width: 100%;
+            outline: none;
+        }
+
+        .cyber-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 30px;
+            margin-top: 50px;
+        }
+
+        .data-node {
+            background: rgba(10, 10, 10, 0.9);
+            border: 1px solid var(--cyber-blue);
+            padding: 30px;
+            position: relative;
+            overflow: hidden;
+            transition: all 0.3s;
+        }
+
+        .data-node:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 10px 30px rgba(0, 255, 255, 0.3);
+            border-color: var(--hacker-green);
+        }
+
+        .data-node::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(45deg, transparent 30%, rgba(0, 255, 255, 0.1) 50%, transparent 70%);
+            animation: data-stream 2s linear infinite;
+        }
+
+        @keyframes data-stream {
+            0% { transform: translateX(-100%); }
+            100% { transform: translateX(100%); }
+        }
+
+        .node-header {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .node-icon {
+            width: 40px;
+            height: 40px;
+            background: linear-gradient(45deg, var(--cyber-blue), var(--cyber-pink));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 8px;
+            font-size: 20px;
+            color: black;
+        }
+
+        .node-title {
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 1.5rem;
+            color: var(--cyber-blue);
+        }
+
+        .node-stats {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .stat {
+            text-align: center;
+            padding: 15px;
+            background: rgba(0, 255, 255, 0.05);
+            border: 1px solid rgba(0, 255, 255, 0.2);
+        }
+
+        .stat-value {
+            font-size: 2rem;
+            font-weight: 700;
+            color: var(--hacker-green);
+            font-family: 'Share Tech Mono', monospace;
+            margin-bottom: 5px;
+        }
+
+        .stat-label {
+            font-size: 12px;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .hacker-btn {
+            position: relative;
+            background: transparent;
+            color: var(--hacker-green);
+            border: 2px solid var(--hacker-green);
+            padding: 15px 35px;
+            font-family: 'Share Tech Mono', monospace;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            overflow: hidden;
+            transition: all 0.3s;
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            text-decoration: none;
+            margin: 5px;
+            cursor: pointer;
+        }
+
+        .hacker-btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(0, 255, 65, 0.2), transparent);
+            transition: left 0.5s;
+        }
+
+        .hacker-btn:hover::before {
+            left: 100%;
+        }
+
+        .hacker-btn:hover {
+            box-shadow: 0 0 15px var(--hacker-green),
+                        0 0 30px rgba(0, 255, 65, 0.3),
+                        inset 0 0 15px rgba(0, 255, 65, 0.1);
+            text-shadow: 0 0 5px var(--hacker-green);
+        }
+
+        .section-header {
+            text-align: center;
+            margin-bottom: 80px;
+            position: relative;
+        }
+
+        .section-label {
+            display: inline-block;
+            background: rgba(0, 255, 65, 0.1);
+            color: var(--hacker-green);
+            padding: 8px 20px;
+            border-radius: 0;
+            font-family: 'Share Tech Mono', monospace;
+            font-size: 12px;
+            letter-spacing: 2px;
+            margin-bottom: 20px;
+            text-transform: uppercase;
+            border: 1px solid var(--hacker-green);
+        }
+
+        .section-title {
+            font-size: 3.5rem;
+            font-family: 'Space Grotesk', sans-serif;
+            position: relative;
+            display: inline-block;
+        }
+
+        .network-viz {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        .skill-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 30px;
+        }
+
+        .skill-node {
+            background: rgba(10, 10, 10, 0.9);
+            border: 1px solid var(--cyber-purple);
+            padding: 40px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .skill-node:hover {
+            border-color: var(--hacker-green);
+        }
+
+        .skill-progress {
+            height: 10px;
+            background: rgba(255, 255, 255, 0.1);
+            margin: 20px 0;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .skill-progress-bar {
+            height: 100%;
+            background: linear-gradient(90deg, var(--cyber-purple), var(--hacker-green));
+            width: 0;
+            position: relative;
+            transition: width 2s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .skill-progress-bar::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.3), transparent);
+            animation: shimmer 2s infinite;
+        }
+
+        .timeline {
+            position: relative;
+            max-width: 1000px;
+            margin: 0 auto;
+        }
+
+        .timeline::before {
+            content: '';
+            position: absolute;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 2px;
+            height: 100%;
+            background: linear-gradient(to bottom, var(--hacker-green), transparent);
+        }
+
+        .timeline-node {
+            background: rgba(10, 10, 10, 0.9);
+            border: 1px solid var(--cyber-blue);
+            padding: 30px;
+            margin-bottom: 50px;
+            position: relative;
+            width: calc(50% - 40px);
+        }
+
+        .timeline-node:nth-child(odd) {
+            margin-left: auto;
+        }
+
+        .timeline-node::before {
+            content: '';
+            position: absolute;
+            top: 30px;
+            width: 20px;
+            height: 20px;
+            background: var(--hacker-green);
+            border: 5px solid var(--terminal-bg);
+            border-radius: 50%;
+            box-shadow: 0 0 0 4px var(--hacker-green);
+        }
+
+        .timeline-node:nth-child(odd)::before {
+            left: -50px;
+        }
+
+        .timeline-node:nth-child(even)::before {
+            right: -50px;
+        }
+
+        .glitch {
+            position: relative;
+        }
+
+        .glitch::before,
+        .glitch::after {
+            content: attr(data-text);
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+        }
+
+        .glitch::before {
+            left: 2px;
+            text-shadow: -1px 0 var(--cyber-pink);
+            clip: rect(44px, 450px, 56px, 0);
+            animation: glitch-anim 5s infinite linear alternate-reverse;
+        }
+
+        .glitch::after {
+            left: -2px;
+            text-shadow: -1px 0 var(--cyber-blue);
+            clip: rect(44px, 450px, 56px, 0);
+            animation: glitch-anim2 5s infinite linear alternate-reverse;
+        }
+
+        @keyframes glitch-anim {
+            0% { clip: rect(31px, 9999px, 94px, 0); }
+            5% { clip: rect(112px, 9999px, 76px, 0); }
+            10% { clip: rect(85px, 9999px, 77px, 0); }
+            15% { clip: rect(27px, 9999px, 97px, 0); }
+            20% { clip: rect(64px, 9999px, 98px, 0); }
+            25% { clip: rect(111px, 9999px, 114px, 0); }
+            30% { clip: rect(25px, 9999px, 115px, 0); }
+            35% { clip: rect(39px, 9999px, 53px, 0); }
+            40% { clip: rect(77px, 9999px, 34px, 0); }
+            45% { clip: rect(79px, 9999px, 86px, 0); }
+            50% { clip: rect(75px, 9999px, 5px, 0); }
+            55% { clip: rect(105px, 9999px, 58px, 0); }
+            60% { clip: rect(116px, 9999px, 42px, 0); }
+            65% { clip: rect(17px, 9999px, 100px, 0); }
+            70% { clip: rect(77px, 9999px, 81px, 0); }
+            75% { clip: rect(97px, 9999px, 14px, 0); }
+            80% { clip: rect(47px, 9999px, 33px, 0); }
+            85% { clip: rect(42px, 9999px, 59px, 0); }
+            90% { clip: rect(90px, 9999px, 95px, 0); }
+            95% { clip: rect(21px, 9999px, 24px, 0); }
+            100% { clip: rect(82px, 9999px, 13px, 0); }
+        }
+
+        @keyframes glitch-anim2 {
+            0% { clip: rect(65px, 9999px, 119px, 0); }
+            5% { clip: rect(52px, 9999px, 101px, 0); }
+            10% { clip: rect(79px, 9999px, 85px, 0); }
+            15% { clip: rect(84px, 9999px, 37px, 0); }
+            20% { clip: rect(26px, 9999px, 24px, 0); }
+            25% { clip: rect(6px, 9999px, 64px, 0); }
+            30% { clip: rect(36px, 9999px, 72px, 0); }
+            35% { clip: rect(120px, 9999px, 99px, 0); }
+            40% { clip: rect(89px, 9999px, 98px, 0); }
+            45% { clip: rect(17px, 9999px, 33px, 0); }
+            50% { clip: rect(75px, 9999px, 22px, 0); }
+            55% { clip: rect(114px, 9999px, 105px, 0); }
+            60% { clip: rect(92px, 9999px, 81px, 0); }
+            65% { clip: rect(52px, 9999px, 84px, 0); }
+            70% { clip: rect(114px, 9999px, 106px, 0); }
+            75% { clip: rect(74px, 9999px, 119px, 0); }
+            80% { clip: rect(102px, 9999px, 109px, 0); }
+            85% { clip: rect(46px, 9999px, 114px, 0); }
+            90% { clip: rect(58px, 9999px, 116px, 0); }
+            95% { clip: rect(10px, 9999px, 39px, 0); }
+            100% { clip: rect(115px, 9999px, 79px, 0); }
+        }
+
+        .contact-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 30px;
+        }
+
+        .contact-node {
+            background: rgba(10, 10, 10, 0.9);
+            border: 1px solid var(--cyber-pink);
+            padding: 30px;
+            text-align: center;
+            transition: all 0.3s;
+        }
+
+        .contact-node:hover {
+            transform: translateY(-10px);
+            border-color: var(--hacker-green);
+            box-shadow: 0 10px 30px rgba(255, 0, 255, 0.3);
+        }
+
+        .contact-icon {
+            font-size: 3rem;
+            color: var(--cyber-pink);
+            margin-bottom: 20px;
+            animation: icon-float 3s ease-in-out infinite;
+        }
+
+        @keyframes icon-float {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+
+        .data-transmission {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: rgba(10, 10, 10, 0.95);
+            border: 2px solid var(--hacker-green);
+            padding: 40px;
+            z-index: 10000;
+            text-align: center;
+            font-family: 'Share Tech Mono', monospace;
+            color: var(--hacker-green);
+            display: none;
+        }
+
+        .transmission-line {
+            width: 100%;
+            height: 2px;
+            background: linear-gradient(90deg, transparent, var(--hacker-green), transparent);
+            margin: 20px 0;
+            animation: scanline-horizontal 1.5s linear infinite;
+        }
+
+        footer {
+            background: rgba(10, 10, 10, 0.95);
+            padding: 80px 0 40px;
+            border-top: 1px solid rgba(0, 255, 65, 0.2);
+        }
+
+        .footer-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 50px;
+            margin-bottom: 60px;
+        }
+
+        .footer-node {
+            text-align: center;
+        }
+
+        .footer-logo {
+            font-family: 'Share Tech Mono', monospace;
+            font-size: 2rem;
+            color: var(--hacker-green);
+            margin-bottom: 20px;
+            display: inline-block;
+        }
+
+        .cyber-social {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin-top: 30px;
+        }
+
+        .social-node {
+            width: 50px;
+            height: 50px;
+            border: 1px solid var(--cyber-blue);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--cyber-blue);
+            text-decoration: none;
+            transition: all 0.3s;
+        }
+
+        .social-node:hover {
+            background: var(--cyber-blue);
+            color: black;
+            transform: translateY(-5px);
+            box-shadow: 0 5px 20px rgba(0, 255, 255, 0.5);
+        }
+
+        .hacker-image-container {
+            position: relative;
+            width: 100%;
+            max-width: 500px;
+            margin: 0 auto;
+        }
+
+        .hacker-image-frame {
+            position: relative;
+            border: 2px solid var(--hacker-green);
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 0 30px rgba(0, 255, 65, 0.5),
+                        inset 0 0 30px rgba(0, 255, 65, 0.2);
+            animation: image-frame-pulse 3s infinite;
+        }
+
+        @keyframes image-frame-pulse {
+            0%, 100% { 
+                box-shadow: 0 0 30px rgba(0, 255, 65, 0.5),
+                            inset 0 0 30px rgba(0, 255, 65, 0.2);
+            }
+            50% { 
+                box-shadow: 0 0 50px rgba(0, 255, 65, 0.8),
+                            inset 0 0 50px rgba(0, 255, 65, 0.4);
+            }
+        }
+
+        .hacker-image {
+            width: 100%;
+            height: auto;
+            display: block;
+            position: relative;
+            z-index: 1;
+            filter: grayscale(100%) contrast(120%) brightness(90%);
+            transition: filter 0.5s;
+        }
+
+        .hacker-image:hover {
+            filter: grayscale(0%) contrast(100%) brightness(100%);
+        }
+
+        .image-data-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(45deg, 
+                rgba(0, 255, 65, 0.1) 0%, 
+                rgba(0, 255, 255, 0.1) 25%, 
+                rgba(124, 58, 237, 0.1) 50%, 
+                rgba(255, 0, 255, 0.1) 75%, 
+                rgba(0, 255, 65, 0.1) 100%);
+            background-size: 400% 400%;
+            animation: data-scan 8s linear infinite;
+            z-index: 2;
+            pointer-events: none;
+        }
+
+        @keyframes data-scan {
+            0% { background-position: 0% 50%; }
+            100% { background-position: 400% 50%; }
+        }
+
+        .image-grid-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-image: 
+                linear-gradient(rgba(0, 255, 65, 0.1) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(0, 255, 65, 0.1) 1px, transparent 1px);
+            background-size: 20px 20px;
+            z-index: 3;
+            pointer-events: none;
+            animation: grid-move 20s linear infinite;
+        }
+
+        @keyframes grid-move {
+            0% { transform: translateY(0); }
+            100% { transform: translateY(20px); }
+        }
+
+        .image-scanline {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 2px;
+            background: linear-gradient(90deg, transparent, var(--hacker-green), transparent);
+            box-shadow: 0 0 10px var(--hacker-green);
+            z-index: 4;
+            pointer-events: none;
+            animation: image-scan 3s linear infinite;
+        }
+
+        @keyframes image-scan {
+            0% { top: 0; opacity: 0; }
+            10% { opacity: 1; }
+            90% { opacity: 1; }
+            100% { top: 100%; opacity: 0; }
+        }
+
+        .image-corner {
+            position: absolute;
+            width: 30px;
+            height: 30px;
+            z-index: 5;
+        }
+
+        .corner-tl {
+            top: 10px;
+            left: 10px;
+            border-top: 2px solid var(--hacker-green);
+            border-left: 2px solid var(--hacker-green);
+        }
+
+        .corner-tr {
+            top: 10px;
+            right: 10px;
+            border-top: 2px solid var(--hacker-green);
+            border-right: 2px solid var(--hacker-green);
+        }
+
+        .corner-bl {
+            bottom: 10px;
+            left: 10px;
+            border-bottom: 2px solid var(--hacker-green);
+            border-left: 2px solid var(--hacker-green);
+        }
+
+        .corner-br {
+            bottom: 10px;
+            right: 10px;
+            border-bottom: 2px solid var(--hacker-green);
+            border-right: 2px solid var(--hacker-green);
+        }
+
+        .image-data-stream {
+            position: absolute;
+            bottom: 20px;
+            left: 20px;
+            right: 20px;
+            background: rgba(0, 0, 0, 0.8);
+            border: 1px solid var(--hacker-green);
+            padding: 10px;
+            font-family: 'Share Tech Mono', monospace;
+            font-size: 12px;
+            color: var(--hacker-green);
+            z-index: 6;
+            overflow: hidden;
+        }
+
+        .data-stream-text {
+            white-space: nowrap;
+            animation: stream-text 20s linear infinite;
+        }
+
+        @keyframes stream-text {
+            0% { transform: translateX(100%); }
+            100% { transform: translateX(-100%); }
+        }
+
+        .hacker-bio {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 80px;
+            align-items: center;
+        }
+
+        .bio-content {
+            position: relative;
+        }
+
+        @media (max-width: 992px) {
+            .nav-links {
+                position: fixed;
+                top: 80px;
+                left: 0;
+                width: 100%;
+                background: rgba(10, 10, 10, 0.95);
+                flex-direction: column;
+                padding: 20px;
+                gap: 15px;
+                transform: translateY(-100%);
+                opacity: 0;
+                visibility: hidden;
+                transition: all 0.3s;
+                border-bottom: 1px solid var(--hacker-green);
+            }
+            
+            .nav-links.active {
+                transform: translateY(0);
+                opacity: 1;
+                visibility: visible;
+            }
+            
+            .mobile-menu-btn {
+                display: block;
+            }
+            
+            .hero-title {
+                font-size: 3rem;
+            }
+            
+            .timeline-node {
+                width: 100%;
+                margin-left: 0 !important;
+            }
+            
+            .timeline-node::before {
+                display: none;
+            }
+            
+            .hacker-bio {
+                grid-template-columns: 1fr;
+                gap: 50px;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .hero-title {
+                font-size: 2.5rem;
+            }
+            
+            .section-title {
+                font-size: 2.5rem;
+            }
+            
+            .cyber-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .skill-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <canvas id="matrixRain"></canvas>
+    <div class="scanlines"></div>
+    <div class="glitch-overlay"></div>
+    
+    <div class="binary-clock" id="binaryClock">0000 0000 0000</div>
+    
+    <header id="header">
+        <div class="container">
+            <nav class="nav-container">
+                <a href="#" class="logo-container">
+                    <div class="logo-img">
+                        <i class="fas fa-code"></i>
+                    </div>
+                    <div class="logo-text">ALISA_ALE</div>
+                </a>
+                
+                <button class="mobile-menu-btn" id="mobileMenuBtn">
+                    <i class="fas fa-terminal"></i>
+                </button>
+                
+                <ul class="nav-links" id="navLinks">
+                    <li><a href="#home">[HOME]</a></li>
+                    <li><a href="#about">[ABOUT]</a></li>
+                    <li><a href="#skills">[SKILLS]</a></li>
+                    <li><a href="Gallery.html">[GALLERY]</a></li>
+                    <li><a href="#education">[EDUCATION]</a></li>
+                    <li><a href="#contact">[CONTACT]</a></li>
+                </ul>
+            </nav>
+        </div>
+    </header>
+    
+    <section class="hero" id="home">
+        <div class="container">
+            <div class="hero-content">
+                <h1 class="hero-title cyber-text glitch" data-text="CYBER_SYSTEMS">CYBER_SYSTEMS</h1>
+                <p class="hero-subtitle">> ACCESS_LEVEL: ROOT<br>> USER: ALISA_ALE<br>> STATUS: ONLINE</p>
+                
+                <div class="hacker-terminal terminal-box">
+                    <div class="terminal-header">
+                        <div class="terminal-dot red"></div>
+                        <div class="terminal-dot yellow"></div>
+                        <div class="terminal-dot green"></div>
+                        <div class="terminal-title">root@alisa-ale:~/portfolio</div>
+                    </div>
+                    <div class="terminal-body">
+                        <div class="terminal-output">
+                            <p>> whoami</p>
+                            <p class="typing" id="whoami">Alisa Ale - Senior Full-Stack Developer</p>
+                            <p>> system_status --check</p>
+                            <p class="typing" id="status">All systems operational. Ready for deployment.</p>
+                            <p>> skills --show-all</p>
+                            <p class="typing" id="skillsList">Loading skill matrix...</p>
+                        </div>
+                        <div class="terminal-input">
+                            <span class="prompt">$</span>
+                            <input type="text" placeholder="Type 'help' for commands..." id="terminal-input">
+                        </div>
+                    </div>
+                </div>
+                
+                <div style="margin-top: 50px;">
+                    <a href="#gallery" class="hacker-btn">
+                        <i class="fas fa-eye"></i>
+                        <span>VIEW_WORK</span>
+                    </a>
+                    <a href="#contact" class="hacker-btn">
+                        <i class="fas fa-terminal"></i>
+                        <span>CONTACT_SYSTEM</span>
+                    </a>
+                </div>
+            </div>
+        </div>
+        
+        <canvas class="network-viz" id="networkCanvas"></canvas>
+    </section>
+    
+    <section id="about" style="background: rgba(0,0,0,0.5);">
+        <div class="container">
+            <div class="section-header">
+                <span class="section-label">SYSTEM_PROFILE</span>
+                <h2 class="section-title cyber-text">ABOUT_SYSTEM</h2>
+            </div>
+            
+            <div class="hacker-bio">
+                <div class="hacker-image-container">
+                    <div class="hacker-image-frame">
+                        <img src="img/AlisaAle.jpg" alt="Alisa Ale" class="hacker-image">
+                        <div class="image-data-overlay"></div>
+                        <div class="image-grid-overlay"></div>
+                        <div class="image-scanline"></div>
+                        <div class="image-corner corner-tl"></div>
+                        <div class="image-corner corner-tr"></div>
+                        <div class="image-corner corner-bl"></div>
+                        <div class="image-corner corner-br"></div>
+                        <div class="image-data-stream">
+                            <div class="data-stream-text">
+                                >>> IDENTITY: ALISA_ALE >>> ROLE:  Assistant_DEVELOPER >>> SECURITY_LEVEL: 2 >>> STATUS: ONLINE >>> LOCATION: JANAKI-02 >>> 
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="bio-content">
+                    <h3 class="cyber-text" style="font-size: 2.5rem; margin-bottom: 25px;">> IDENTITY_VERIFIED</h3>
+                    <p style="color: var(--text-muted); margin-bottom: 20px; font-size: 1.1rem; line-height: 1.8;">
+                        >> Senior Full-Stack Developer with +2 years in Software Company .<br>
+                        >> Specialized in building secure, scalable web applications for global enterprises.<br>
+                    </p>
+                    
+                    <div class="node-stats" style="margin-top: 40px;">
+                        <div class="stat">
+                            <div class="stat-value" data-count="150">0</div>
+                            <div class="stat-label">PROJECTS</div>
+                        </div>
+                        <div class="stat">
+                            <div class="stat-value" data-count="42">0</div>
+                            <div class="stat-label">CLIENTS</div>
+                        </div>
+                        <div class="stat">
+                            <div class="stat-value" data-count="8">0</div>
+                            <div class="stat-label">YEARS</div>
+                        </div>
+                        <div class="stat">
+                            <div class="stat-value" data-count="99">0</div>
+                            <div class="stat-label">SUCCESS</div>
+                        </div>
+                    </div>
+                    
+                    <div style="margin-top: 40px;">
+                        <div class="skill-progress">
+                            <div class="skill-progress-bar" data-width="95"></div>
+                        </div>
+                        <p style="color: var(--hacker-green); font-family: 'Share Tech Mono'; margin-top: 10px;">
+                            > FRONTEND_SYSTEMS: 95%
+                        </p>
+                        
+                        <div class="skill-progress" style="margin-top: 20px;">
+                            <div class="skill-progress-bar" data-width="90"></div>
+                        </div>
+                        <p style="color: var(--hacker-green); font-family: 'Share Tech Mono'; margin-top: 10px;">
+                            > BACKEND_INFRASTRUCTURE: 90%
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+    
+    <section id="skills">
+        <div class="container">
+            <div class="section-header">
+                <span class="section-label">SYSTEM_CAPABILITIES</span>
+                <h2 class="section-title cyber-text">SKILL_MATRIX</h2>
+            </div>
+            
+            <div class="skill-grid">
+                <div class="skill-node terminal-box">
+                    <div class="node-header">
+                        <div class="node-icon" style="background: linear-gradient(45deg, #00ff41, #00ffff);">
+                            <i class="fab fa-react"></i>
+                        </div>
+                        <h3 class="node-title">FRONTEND_SYSTEMS</h3>
+                    </div>
+                    <p>> React.js / Vue.js / Angular<br>> TypeScript / JavaScript<br>> HTML5 / CSS3 / SASS<br>> WebGL / Three.js</p>
+                    <div class="skill-progress">
+                        <div class="skill-progress-bar" data-width="95"></div>
+                    </div>
+                </div>
+                
+                <div class="skill-node terminal-box">
+                    <div class="node-header">
+                        <div class="node-icon" style="background: linear-gradient(45deg, #7c3aed, #00ff41);">
+                            <i class="fas fa-server"></i>
+                        </div>
+                        <h3 class="node-title">BACKEND_SYSTEMS</h3>
+                    </div>
+                    <p>> Node.js / Python / Java<br>> Databases / Caching<br>> Microservices</p>
+                    <div class="skill-progress">
+                        <div class="skill-progress-bar" data-width="90"></div>
+                    </div>
+                </div>
+                
+                <div class="skill-node terminal-box">
+                    <div class="node-header">
+                        <div class="node-icon" style="background: linear-gradient(45deg, #ff00ff, #00ffff);">
+                            <i class="fas fa-palette"></i>
+                        </div>
+                        <h3 class="node-title">UI/UX_DESIGN</h3>
+                    </div>
+                    <p>> Figma / Adobe XD<br>> User Research<br>> Prototyping<br>> Design Systems</p>
+                    <div class="skill-progress">
+                        <div class="skill-progress-bar" data-width="92"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+    
+    <section id="gallery" style="background: rgba(0,0,0,0.5);">
+        <div class="container">
+            <div class="section-header">
+                <span class="section-label">PROJECT_ARCHIVE</span>
+                <h2 class="section-title cyber-text">GALLERY_SYSTEM</h2>
+            </div>
+            
+            <div class="cyber-grid">
+                <div class="data-node terminal-box">
+                    <div class="node-header">
+                        <div class="node-icon">
+                            <i class="fas fa-shopping-cart"></i>
+                        </div>
+                        <h3 class="node-title">NEXUS_E-COMMERCE</h3>
+                    </div>
+                    <p>> Full-stack solution<br>> Real-time inventory<br>> Payment integration<br>> Analytics dashboard</p>
+                    <a href="#" class="hacker-btn" style="margin-top: 20px; width: 100%;">
+                        <i class="fas fa-external-link-alt"></i>
+                        <span>ACCESS_PROJECT</span>
+                    </a>
+                </div>
+                
+                <div class="data-node terminal-box">
+                    <div class="node-header">
+                        <div class="node-icon">
+                            <i class="fas fa-chart-line"></i>
+                        </div>
+                        <h3 class="node-title">WEALTHFLOW_ANALYTICS</h3>
+                    </div>
+                    <p>> Financial dashboard<br>> Data visualization<br>> Real-time updates<br>> Predictive analytics</p>
+                    <a href="#" class="hacker-btn" style="margin-top: 20px; width: 100%;">
+                        <i class="fas fa-external-link-alt"></i>
+                        <span>ACCESS_PROJECT</span>
+                    </a>
+                </div>
+                
+                <div class="data-node terminal-box">
+                    <div class="node-header">
+                        <div class="node-icon">
+                            <i class="fas fa-users"></i>
+                        </div>
+                        <h3 class="node-title">CONNECT_SOCIAL</h3>
+                    </div>
+                    <p>> Social platform<br>> Cross-platform<br>> Real-time chat<br>> Media sharing</p>
+                    <a href="#" class="hacker-btn" style="margin-top: 20px; width: 100%;">
+                        <i class="fas fa-external-link-alt"></i>
+                        <span>ACCESS_PROJECT</span>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </section>
+    
+    <section id="education">
+        <div class="container">
+            <div class="section-header">
+                <span class="section-label">SYSTEM_LOG</span>
+                <h2 class="section-title cyber-text">EDUCATION_TIMELINE</h2>
+            </div>
+            
+            <div class="timeline">
+                <div class="timeline-node terminal-box">
+                    <div class="timeline-date">2025 - PRESENT</div>
+                    <h3 class="cyber-text">Mahendra Multiple Campus </h3>
+                    <h4>BCA(Bachelor of Computer Education )</h4>
+                    <p>> Bachelor of Computer Applications, an undergraduate degree focused on software, programming (like C, Java, Python), databases, and web development, ideal for IT careers as a developer or analyst, often a 3-4 year course after 12th grade.></p>
+                </div>
+                
+                <div class="timeline-node terminal-box">
+                    <div class="timeline-date">2020 - 2022</div>
+                    <h3 class="cyber-text">Brightland  College </h3>
+                    <h4>+2</h4>
+                    <p>>"As a BASW student at Brightland College, my academic experience has been both meaningful and transformative. The social work program is thoughtfully structured, combining theoretical knowledge with practical field exposure, which has significantly deepened my understanding of social issues and professional practice. The faculty members are not only academically accomplished but also genuinely committed to mentoring and guiding students.></p>
+                </div>
+                
+                <div class="timeline-node terminal-box">
+                    <div class="timeline-date">2018 - 2020</div>
+                    <h3 class="cyber-text">Bhu.Pu Sainik School </h3>
+                    <h4>High School level </h4>
+                    <p>> Our motto is "Quality Education, Homely environment, Psychological Treat and Builders of the Nation" The school has been committed to imparting quality education from the time of its establishment towards making the students of the quality citizens and good leaders of the nation and the world tomorrow. ></p>
+                </div>
+            </div>
+        </div>
+    </section>
+    
+    <section id="contact" style="background: rgba(0,0,0,0.5);">
+        <div class="container">
+            <div class="section-header">
+                <span class="section-label">COMMUNICATION_PROTOCOL</span>
+                <h2 class="section-title cyber-text">CONTACT_SYSTEM</h2>
+            </div>
+            
+            <div class="contact-grid">
+                <div class="contact-node terminal-box">
+                    <div class="contact-icon">
+                        <i class="fas fa-map-marker-alt"></i>
+                    </div>
+                    <h3 class="cyber-text">LOCATION_NODE</h3>
+                    <p>Janaki-02, Chaudharipur</p>
+                    <p>GPS Coordinates secured</p>
+                </div>
+                
+                <div class="contact-node terminal-box">
+                    <div class="contact-icon">
+                        <i class="fas fa-envelope"></i>
+                    </div>
+                    <h3 class="cyber-text">EMAIL_PROTOCOL</h3>
+                    <p>alealisa22@gmail.com</p>
+                    <p>Encrypted transmission</p>
+                </div>
+                
+                <div class="contact-node terminal-box">
+                    <div class="contact-icon">
+                        <i class="fas fa-phone"></i>
+                    </div>
+                    <h3 class="cyber-text">COMM_LINK</h3>
+                    <p>9822415074</p>
+                    <p>Secure channel active</p>
+                </div>
+                
+                <div class="contact-node terminal-box">
+                    <div class="contact-icon">
+                        <i class="fas fa-clock"></i>
+                    </div>
+                    <h3 class="cyber-text">SYSTEM_STATUS</h3>
+                    <p>Online</p>
+                    <p>Available for missions</p>
+                </div>
+            </div>
+            
+            <div class="terminal-box" style="margin-top: 50px; padding: 40px;">
+                <form id="contactForm">
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-bottom: 20px;">
+                        <div>
+                            <label class="section-label" style="display: block; margin-bottom: 10px;">USER_ID</label>
+                            <input type="text" class="terminal-box" style="width: 100%; padding: 15px; background: rgba(0,0,0,0.5); border: 1px solid var(--hacker-green); color: var(--hacker-green); font-family: 'Share Tech Mono';" placeholder="Enter identity" required>
+                        </div>
+                        <div>
+                            <label class="section-label" style="display: block; margin-bottom: 10px;">EMAIL_PROTOCOL</label>
+                            <input type="email" class="terminal-box" style="width: 100%; padding: 15px; background: rgba(0,0,0,0.5); border: 1px solid var(--hacker-green); color: var(--hacker-green); font-family: 'Share Tech Mono';" placeholder="Encrypted address" required>
+                        </div>
+                    </div>
+                    
+                    <div style="margin-bottom: 20px;">
+                        <label class="section-label" style="display: block; margin-bottom: 10px;">MISSION_PARAMETERS</label>
+                        <input type="text" class="terminal-box" style="width: 100%; padding: 15px; background: rgba(0,0,0,0.5); border: 1px solid var(--hacker-green); color: var(--hacker-green); font-family: 'Share Tech Mono';" placeholder="Mission objective" required>
+                    </div>
+                    
+                    <div style="margin-bottom: 30px;">
+                        <label class="section-label" style="display: block; margin-bottom: 10px;">MESSAGE_DATA</label>
+                        <textarea class="terminal-box" style="width: 100%; padding: 15px; background: rgba(0,0,0,0.5); border: 1px solid var(--hacker-green); color: var(--hacker-green); font-family: 'Share Tech Mono'; min-height: 150px;" placeholder="Transmission data" required></textarea>
+                    </div>
+                    
+                    <button type="submit" class="hacker-btn" style="width: 100%;">
+                        <i class="fas fa-paper-plane"></i>
+                        <span>INITIATE_TRANSMISSION</span>
+                    </button>
+                </form>
+            </div>
+        </div>
+    </section>
+    
+    <footer>
+        <div class="container">
+            <div class="footer-grid">
+                <div class="footer-node">
+                    <div class="footer-logo">ALISA_ALE</div>
+                    <p>>App Developer<br>> Full-Stack Specialist > Status: Online</p>
+                </div>
+                
+                <div class="footer-node">
+                    <h3 class="cyber-text" style="margin-bottom: 20px;">NAVIGATION</h3>
+                    <p>> <a href="#home" style="color: var(--text); text-decoration: none;">[HOME]</a></p>
+                    <p>> <a href="#about" style="color: var(--text); text-decoration: none;">[ABOUT]</a></p>
+                    <p>> <a href="#skills" style="color: var(--text); text-decoration: none;">[SKILLS]</a></p>
+                    <p>> <a href="#contact" style="color: var(--text); text-decoration: none;">[CONTACT]</a></p>
+                </div>
+                
+                <div class="footer-node">
+                    <h3 class="cyber-text" style="margin-bottom: 20px;">SYSTEMS</h3>
+                    <p>> Web Development</p>
+                    <p>> UI/UX Design</p>
+                    <p>> Mobile Applications</p>
+                </div>
+            </div>
+            
+            <div class="cyber-social">
+                <a href="#" class="social-node">
+                    <i class="fab fa-github"></i>
+                </a>
+                <a href="#" class="social-node">
+                    <i class="fab fa-linkedin-in"></i>
+                </a>
+                <a href="#" class="social-node">
+                    <i class="fab fa-twitter"></i>
+                </a>
+                <a href="#" class="social-node">
+                    <i class="fab fa-dribbble"></i>
+                </a>
+            </div>
+            
+            <div style="text-align: center; margin-top: 50px; color: var(--text-muted); font-family: 'Share Tech Mono';">
+                <p>> SYSTEM_TIME: 2023<br>> COPYRIGHT: ALISA_ALE<br>> ENCRYPTION: AES-256<br>> TRANSMISSION_END</p>
+            </div>
+        </div>
+    </footer>
+    
+    <div class="data-transmission" id="transmission">
+        <div class="terminal-header">
+            <div class="terminal-dot red"></div>
+            <div class="terminal-dot yellow"></div>
+            <div class="terminal-dot green"></div>
+            <div class="terminal-title">data_transmission</div>
+        </div>
+        <div style="padding: 20px;">
+            <p id="transmissionText">INITIALIZING TRANSMISSION...</p>
+            <div class="transmission-line"></div>
+            <p id="transmissionStatus">ENCRYPTING DATA...</p>
+        </div>
+    </div>
+    
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const matrixCanvas = document.getElementById('matrixRain');
+            const ctx = matrixCanvas.getContext('2d');
+            matrixCanvas.width = window.innerWidth;
+            matrixCanvas.height = window.innerHeight;
+            
+            const chars = '01{}[]<>/*-+@#$%&ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789';
+            const fontSize = 14;
+            const columns = matrixCanvas.width / fontSize;
+            const drops = Array(Math.floor(columns)).fill(1);
+            
+            function drawMatrix() {
+                ctx.fillStyle = 'rgba(10, 10, 10, 0.04)';
+                ctx.fillRect(0, 0, matrixCanvas.width, matrixCanvas.height);
+                
+                ctx.fillStyle = '#00ff41';
+                ctx.font = `${fontSize}px 'Share Tech Mono'`;
+                
+                for(let i = 0; i < drops.length; i++) {
+                    const char = chars[Math.floor(Math.random() * chars.length)];
+                    ctx.fillText(char, i * fontSize, drops[i] * fontSize);
+                    
+                    if(drops[i] * fontSize > matrixCanvas.height && Math.random() > 0.975) {
+                        drops[i] = 0;
+                    }
+                    drops[i]++;
+                }
+            }
+            
+            setInterval(drawMatrix, 35);
+            
+            const networkCanvas = document.getElementById('networkCanvas');
+            const networkCtx = networkCanvas.getContext('2d');
+            networkCanvas.width = networkCanvas.offsetWidth;
+            networkCanvas.height = networkCanvas.offsetHeight;
+            
+            const nodes = [
+                {x: 100, y: 100, vx: 0.5, vy: 0.5, radius: 4},
+                {x: 300, y: 150, vx: -0.3, vy: 0.7, radius: 6},
+                {x: 500, y: 100, vx: 0.7, vy: -0.5, radius: 5},
+                {x: 200, y: 300, vx: -0.5, vy: -0.3, radius: 7},
+                {x: 400, y: 350, vx: 0.3, vy: 0.4, radius: 8}
+            ];
+            
+            function drawNetwork() {
+                networkCtx.clearRect(0, 0, networkCanvas.width, networkCanvas.height);
+                
+                networkCtx.strokeStyle = 'rgba(0, 255, 65, 0.1)';
+                networkCtx.lineWidth = 1;
+                
+                for(let i = 0; i < nodes.length; i++) {
+                    for(let j = i + 1; j < nodes.length; j++) {
+                        const dx = nodes[i].x - nodes[j].x;
+                        const dy = nodes[i].y - nodes[j].y;
+                        const distance = Math.sqrt(dx * dx + dy * dy);
+                        
+                        if(distance < 200) {
+                            networkCtx.beginPath();
+                            networkCtx.moveTo(nodes[i].x, nodes[i].y);
+                            networkCtx.lineTo(nodes[j].x, nodes[j].y);
+                            networkCtx.stroke();
+                        }
+                    }
+                }
+                
+                networkCtx.fillStyle = '#00ff41';
+                nodes.forEach(node => {
+                    networkCtx.beginPath();
+                    networkCtx.arc(node.x, node.y, node.radius, 0, Math.PI * 2);
+                    networkCtx.fill();
+                    
+                    node.x += node.vx;
+                    node.y += node.vy;
+                    
+                    if(node.x < 0 || node.x > networkCanvas.width) node.vx *= -1;
+                    if(node.y < 0 || node.y > networkCanvas.height) node.vy *= -1;
+                });
+                
+                requestAnimationFrame(drawNetwork);
+            }
+            
+            drawNetwork();
+            
+            function updateBinaryClock() {
+                const now = new Date();
+                const hours = now.getHours().toString(2).padStart(6, '0');
+                const minutes = now.getMinutes().toString(2).padStart(6, '0');
+                const seconds = now.getSeconds().toString(2).padStart(6, '0');
+                document.getElementById('binaryClock').textContent = `${hours} ${minutes} ${seconds}`;
+            }
+            
+            setInterval(updateBinaryClock, 1000);
+            updateBinaryClock();
+            
+            const mobileMenuBtn = document.getElementById('mobileMenuBtn');
+            const navLinks = document.getElementById('navLinks');
+            
+            mobileMenuBtn.addEventListener('click', () => {
+                navLinks.classList.toggle('active');
+            });
+            
+            document.querySelectorAll('.nav-links a').forEach(link => {
+                link.addEventListener('click', () => {
+                    navLinks.classList.remove('active');
+                });
+            });
+            
+            window.addEventListener('scroll', () => {
+                const header = document.getElementById('header');
+                if(window.scrollY > 50) {
+                    header.classList.add('scrolled');
+                } else {
+                    header.classList.remove('scrolled');
+                }
+            });
+            
+            const terminalInput = document.getElementById('terminal-input');
+            const whoami = document.getElementById('whoami');
+            const status = document.getElementById('status');
+            const skillsList = document.getElementById('skillsList');
+            
+            const commands = {
+                help: 'Available commands: whoami, status, skills, clear, date, contact',
+                whoami: 'Alisa Ale - Senior Full-Stack Developer | Cyber Systems Specialist',
+                status: 'System Status: All systems operational | Security: Level 2| Connection: Encrypted',
+                skills: 'Frontend: ██████████ 45% | Backend: ██████████ 45% | UI/UX: ██████████ 50%',
+                date: new Date().toLocaleString(),
+                contact: 'Email: alealisa22@gmail.com | Phone: 9822415074 | Location: Janaki-02, Chaudharipur'
+            };
+            
+            terminalInput.addEventListener('keypress', (e) => {
+                if(e.key === 'Enter') {
+                    const command = terminalInput.value.toLowerCase().trim();
+                    terminalInput.value = '';
+                    
+                    if(commands[command]) {
+                        const output = document.createElement('p');
+                        output.textContent = `> ${commands[command]}`;
+                        output.style.color = '#00ff41';
+                        document.querySelector('.terminal-output').appendChild(output);
+                    } else if(command === 'clear') {
+                        document.querySelector('.terminal-output').innerHTML = '';
+                    } else if(command) {
+                        const output = document.createElement('p');
+                        output.textContent = `> Command not found: ${command}`;
+                        output.style.color = '#ff5f56';
+                        document.querySelector('.terminal-output').appendChild(output);
+                    }
+                    
+                    document.querySelector('.terminal-body').scrollTop = document.querySelector('.terminal-body').scrollHeight;
+                }
+            });
+            
+            setTimeout(() => {
+                whoami.textContent = commands.whoami;
+            }, 1000);
+            
+            setTimeout(() => {
+                status.textContent = commands.status;
+            }, 2000);
+            
+            setTimeout(() => {
+                skillsList.textContent = commands.skills;
+            }, 3000);
+            
+            const statValues = document.querySelectorAll('.stat-value');
+            statValues.forEach(stat => {
+                const target = parseInt(stat.getAttribute('data-count'));
+                let current = 0;
+                const increment = target / 50;
+                
+                const counter = setInterval(() => {
+                    current += increment;
+                    if(current >= target) {
+                        current = target;
+                        clearInterval(counter);
+                    }
+                    stat.textContent = Math.floor(current);
+                }, 30);
+            });
+            
+            const skillBars = document.querySelectorAll('.skill-progress-bar');
+            const observer = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if(entry.isIntersecting) {
+                        const width = entry.target.getAttribute('data-width');
+                        setTimeout(() => {
+                            entry.target.style.width = `${width}%`;
+                        }, 300);
+                        observer.unobserve(entry.target);
+                    }
+                });
+            }, { threshold: 0.5 });
+            
+            skillBars.forEach(bar => observer.observe(bar));
+            
+            document.getElementById('contactForm').addEventListener('submit', function(e) {
+                e.preventDefault();
+                
+                const transmission = document.getElementById('transmission');
+                const text = document.getElementById('transmissionText');
+                const status = document.getElementById('transmissionStatus');
+                
+                transmission.style.display = 'block';
+                
+                const steps = [
+                    'INITIALIZING TRANSMISSION...',
+                    'ENCRYPTING DATA WITH AES-256...',
+                    'ESTABLISHING SECURE CONNECTION...',
+                    'TRANSMITTING DATA PACKETS...',
+                    'VERIFYING TRANSMISSION...',
+                    'TRANSMISSION SUCCESSFUL!'
+                ];
+                
+                let step = 0;
+                const interval = setInterval(() => {
+                    text.textContent = steps[step];
+                    status.textContent = `STEP ${step + 1}/${steps.length}`;
+                    
+                    step++;
+                    if(step >= steps.length) {
+                        clearInterval(interval);
+                        setTimeout(() => {
+                            transmission.style.display = 'none';
+                            this.reset();
+                        }, 2000);
+                    }
+                }, 500);
+            });
+            
+            window.addEventListener('resize', () => {
+                matrixCanvas.width = window.innerWidth;
+                matrixCanvas.height = window.innerHeight;
+                
+                networkCanvas.width = networkCanvas.offsetWidth;
+                networkCanvas.height = networkCanvas.offsetHeight;
+            });
+            
+            document.querySelectorAll('.cyber-text').forEach(text => {
+                setInterval(() => {
+                    if(Math.random() > 0.7) {
+                        text.style.filter = `hue-rotate(${Math.random() * 360}deg)`;
+                        setTimeout(() => {
+                            text.style.filter = 'none';
+                        }, 100);
+                    }
+                }, 3000);
+            });
+            
+            const hackerImage = document.querySelector('.hacker-image');
+            if(hackerImage) {
+                hackerImage.addEventListener('mouseenter', () => {
+                    const corners = document.querySelectorAll('.image-corner');
+                    corners.forEach(corner => {
+                        corner.style.borderColor = '#ff00ff';
+                        corner.style.boxShadow = '0 0 10px #ff00ff';
+                    });
+                    
+                    const scanline = document.querySelector('.image-scanline');
+                    scanline.style.animationDuration = '1.5s';
+                });
+                
+                hackerImage.addEventListener('mouseleave', () => {
+                    const corners = document.querySelectorAll('.image-corner');
+                    corners.forEach(corner => {
+                        corner.style.borderColor = '#00ff41';
+                        corner.style.boxShadow = 'none';
+                    });
+                    
+                    const scanline = document.querySelector('.image-scanline');
+                    scanline.style.animationDuration = '3s';
+                });
+            }
+        });
+    </script>
+</body>
+</html>

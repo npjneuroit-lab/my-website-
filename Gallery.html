@@ -1,0 +1,1480 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+    <title> CYBER_GALLERY - ALISA ALE</title>
+    <!-- Box Icons -->
+    <link href='https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css' rel='stylesheet'>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html {
+            font-size: 62.5%;
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: 'Share Tech Mono', monospace;
+            background: #0a0a0a;
+            color: #00ff41;
+            overflow-x: hidden;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            cursor: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32"><circle cx="16" cy="16" r="14" fill="none" stroke="%2300ff41" stroke-width="2"/><circle cx="16" cy="16" r="2" fill="%2300ff41"/></svg>'), auto;
+            position: relative;
+        }
+
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: 
+                radial-gradient(circle at 20% 50%, rgba(0, 255, 65, 0.05) 0%, transparent 50%),
+                radial-gradient(circle at 80% 20%, rgba(0, 255, 255, 0.03) 0%, transparent 50%),
+                radial-gradient(circle at 40% 80%, rgba(124, 58, 237, 0.04) 0%, transparent 50%);
+            z-index: -3;
+            pointer-events: none;
+        }
+
+        #matrixCanvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -2;
+            opacity: 0.1;
+            pointer-events: none;
+        }
+
+        .scanlines {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(to bottom, transparent 50%, rgba(0, 255, 65, 0.03) 50%);
+            background-size: 100% 4px;
+            z-index: -1;
+            pointer-events: none;
+            animation: scanline 15s linear infinite;
+        }
+
+        @keyframes scanline {
+            0% { transform: translateY(-100%); }
+            100% { transform: translateY(100%); }
+        }
+
+        /* Main Container */
+        .gallery-container {
+            display: grid;
+            grid-template-columns: 1fr 400px;
+            height: 100vh;
+            gap: 2rem;
+            padding: 2rem;
+            opacity: 0;
+            position: relative;
+            z-index: 10;
+        }
+
+        .gallery-container.active {
+            opacity: 1;
+            transition: opacity 1s ease;
+        }
+
+        /* Cyber Terminal Styling */
+        .cyber-terminal {
+            background: rgba(10, 10, 10, 0.85);
+            border: 2px solid #00ff41;
+            border-radius: 0;
+            box-shadow: 0 0 30px rgba(0, 255, 65, 0.3),
+                        inset 0 0 30px rgba(0, 255, 65, 0.1);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .cyber-terminal::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 2px;
+            background: linear-gradient(90deg, transparent, #00ff41, transparent);
+            animation: scanline-horizontal 3s linear infinite;
+        }
+
+        @keyframes scanline-horizontal {
+            0% { transform: translateX(-100%); }
+            100% { transform: translateX(100%); }
+        }
+
+        /* Large Image Display (Left Side) */
+        .large-display {
+            position: relative;
+            background: rgba(0, 0, 0, 0.7);
+            border-radius: 0;
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: 2px solid #00ff41;
+            transition: all 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+            min-height: 600px;
+        }
+
+        .large-display:hover {
+            border-color: #00ffff;
+            box-shadow: 0 0 50px rgba(0, 255, 255, 0.5),
+                        inset 0 0 50px rgba(0, 255, 255, 0.1);
+        }
+
+        .main-image {
+            max-width: 90%;
+            max-height: 90%;
+            object-fit: contain;
+            border-radius: 0;
+            opacity: 0;
+            transform: scale(0.9);
+            transition: all 0.8s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+            filter: grayscale(100%) contrast(120%) brightness(90%);
+        }
+
+        .main-image.active {
+            opacity: 1;
+            transform: scale(1);
+            filter: grayscale(0%) contrast(100%) brightness(100%);
+            animation: image-glitch 0.3s infinite;
+        }
+
+        @keyframes image-glitch {
+            0% { transform: translate(0); }
+            20% { transform: translate(-2px, 2px); }
+            40% { transform: translate(-2px, -2px); }
+            60% { transform: translate(2px, 2px); }
+            80% { transform: translate(2px, -2px); }
+            100% { transform: translate(0); }
+        }
+
+        .image-info {
+            position: absolute;
+            bottom: 3rem;
+            left: 3rem;
+            right: 3rem;
+            background: rgba(0, 0, 0, 0.85);
+            padding: 2rem;
+            border-radius: 0;
+            backdrop-filter: blur(10px);
+            transform: translateY(20px);
+            opacity: 0;
+            transition: all 0.5s ease;
+            border: 1px solid #00ff41;
+            font-family: 'Share Tech Mono', monospace;
+        }
+
+        .image-info.active {
+            transform: translateY(0);
+            opacity: 1;
+        }
+
+        .image-title {
+            font-size: 2.8rem;
+            font-weight: 600;
+            margin-bottom: 1rem;
+            color: #00ff41;
+            text-shadow: 0 0 10px #00ff41;
+            position: relative;
+            display: inline-block;
+        }
+
+        .image-title::after {
+            content: '';
+            position: absolute;
+            bottom: -5px;
+            left: 0;
+            width: 100%;
+            height: 2px;
+            background: #00ff41;
+            box-shadow: 0 0 10px #00ff41;
+        }
+
+        .image-category {
+            display: inline-block;
+            padding: 0.6rem 1.5rem;
+            background: rgba(0, 255, 65, 0.1);
+            color: #00ff41;
+            border-radius: 0;
+            font-size: 1.4rem;
+            font-weight: 500;
+            margin-bottom: 1rem;
+            border: 1px solid #00ff41;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+
+        .image-desc {
+            font-size: 1.6rem;
+            color: rgba(0, 255, 65, 0.8);
+            line-height: 1.5;
+            font-family: 'Share Tech Mono', monospace;
+        }
+
+        /* Thumbnail Scroll Area (Right Side) */
+        .thumbnail-scroll {
+            background: rgba(0, 0, 0, 0.7);
+            border-radius: 0;
+            padding: 2rem;
+            overflow-y: auto;
+            border: 2px solid rgba(0, 255, 65, 0.3);
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+            height: calc(100vh - 4rem);
+            scrollbar-width: thin;
+            scrollbar-color: #00ff41 rgba(255, 255, 255, 0.05);
+        }
+
+        .thumbnail-scroll::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        .thumbnail-scroll::-webkit-scrollbar-track {
+            background: rgba(0, 255, 65, 0.05);
+            border-radius: 0;
+        }
+
+        .thumbnail-scroll::-webkit-scrollbar-thumb {
+            background: #00ff41;
+            border-radius: 0;
+            box-shadow: 0 0 10px #00ff41;
+        }
+
+        /* Thumbnail Items */
+        .thumbnail-item {
+            background: rgba(0, 0, 0, 0.7);
+            border-radius: 0;
+            overflow: hidden;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+            opacity: 0.4;
+            transform: scale(0.95);
+            border: 1px solid transparent;
+        }
+
+        .thumbnail-item::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(45deg, transparent 30%, rgba(0, 255, 65, 0.1) 50%, transparent 70%);
+            animation: data-stream 2s linear infinite;
+            z-index: 1;
+        }
+
+        @keyframes data-stream {
+            0% { transform: translateX(-100%); }
+            100% { transform: translateX(100%); }
+        }
+
+        .thumbnail-item.active {
+            opacity: 1;
+            transform: scale(1);
+            border-color: #00ff41;
+            box-shadow: 0 10px 30px rgba(0, 255, 65, 0.3),
+                        inset 0 0 20px rgba(0, 255, 65, 0.1);
+        }
+
+        .thumbnail-item:hover {
+            transform: scale(1.02);
+            opacity: 0.8;
+            border-color: #00ffff;
+        }
+
+        .thumbnail-content {
+            display: flex;
+            align-items: center;
+            gap: 1.5rem;
+            padding: 1.5rem;
+            position: relative;
+            z-index: 2;
+            background: rgba(0, 0, 0, 0.7);
+        }
+
+        .thumbnail-img {
+            width: 80px;
+            height: 80px;
+            object-fit: cover;
+            border-radius: 0;
+            transition: all 0.3s ease;
+            filter: grayscale(100%) contrast(120%);
+            border: 1px solid rgba(0, 255, 65, 0.3);
+        }
+
+        .thumbnail-item.active .thumbnail-img {
+            transform: scale(1.1);
+            filter: grayscale(0%) contrast(100%);
+            border-color: #00ff41;
+        }
+
+        .thumbnail-text {
+            flex: 1;
+        }
+
+        .thumbnail-title {
+            font-size: 1.6rem;
+            font-weight: 500;
+            margin-bottom: 0.5rem;
+            color: #00ff41;
+            font-family: 'Share Tech Mono', monospace;
+        }
+
+        .thumbnail-category {
+            font-size: 1.2rem;
+            color: rgba(0, 255, 65, 0.6);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-family: 'Share Tech Mono', monospace;
+        }
+
+        .thumbnail-category i {
+            color: #00ff41;
+        }
+
+        /* Auto-Scroll Indicator */
+        .auto-scroll-indicator {
+            position: absolute;
+            top: 2rem;
+            right: 2rem;
+            background: rgba(0, 0, 0, 0.85);
+            padding: 1rem 2rem;
+            border-radius: 0;
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            font-size: 1.4rem;
+            backdrop-filter: blur(10px);
+            z-index: 10;
+            border: 1px solid #00ff41;
+            font-family: 'Share Tech Mono', monospace;
+        }
+
+        .indicator-dot {
+            width: 12px;
+            height: 12px;
+            border-radius: 0;
+            background: #00ff00;
+            animation: pulse 2s infinite;
+            box-shadow: 0 0 10px #00ff00;
+        }
+
+        @keyframes pulse {
+            0%, 100% { 
+                opacity: 1; 
+                box-shadow: 0 0 10px #00ff00;
+            }
+            50% { 
+                opacity: 0.5; 
+                box-shadow: 0 0 20px #00ff00;
+            }
+        }
+
+        /* Controls */
+        .controls {
+            position: absolute;
+            bottom: 2rem;
+            right: 2rem;
+            display: flex;
+            gap: 1rem;
+            z-index: 10;
+        }
+
+        .cyber-btn {
+            width: 50px;
+            height: 50px;
+            border-radius: 0;
+            background: rgba(0, 0, 0, 0.7);
+            border: 2px solid #00ff41;
+            color: #00ff41;
+            font-size: 2rem;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            backdrop-filter: blur(10px);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .cyber-btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(0, 255, 65, 0.2), transparent);
+            transition: left 0.5s;
+        }
+
+        .cyber-btn:hover::before {
+            left: 100%;
+        }
+
+        .cyber-btn:hover {
+            background: rgba(0, 255, 65, 0.1);
+            transform: scale(1.1);
+            box-shadow: 0 0 20px #00ff41,
+                        inset 0 0 20px rgba(0, 255, 65, 0.1);
+            border-color: #00ffff;
+        }
+
+        /* Header */
+        .gallery-header {
+            position: absolute;
+            top: 2rem;
+            left: 2rem;
+            z-index: 10;
+        }
+
+        .gallery-title {
+            font-size: 3.5rem;
+            font-weight: 700;
+            color: #00ff41;
+            margin-bottom: 0.5rem;
+            text-shadow: 0 0 10px #00ff41;
+            font-family: 'Share Tech Mono', monospace;
+            letter-spacing: 2px;
+        }
+
+        .gallery-subtitle {
+            font-size: 1.4rem;
+            color: rgba(0, 255, 65, 0.6);
+            font-family: 'Share Tech Mono', monospace;
+        }
+
+        .gallery-subtitle::before {
+            content: '>';
+            margin-right: 10px;
+            color: #00ff41;
+        }
+
+        /* Back Button */
+        .back-btn {
+            position: absolute;
+            top: 2rem;
+            right: 2rem;
+            z-index: 10;
+        }
+
+        .cyber-back-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 1rem;
+            padding: 1rem 2rem;
+            background: rgba(0, 0, 0, 0.7);
+            border-radius: 0;
+            color: #00ff41;
+            text-decoration: none;
+            font-size: 1.4rem;
+            font-weight: 500;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            backdrop-filter: blur(10px);
+            border: 2px solid #00ff41;
+            font-family: 'Share Tech Mono', monospace;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .cyber-back-btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(0, 255, 65, 0.2), transparent);
+            transition: left 0.5s;
+        }
+
+        .cyber-back-btn:hover::before {
+            left: 100%;
+        }
+
+        .cyber-back-btn:hover {
+            background: rgba(0, 255, 65, 0.1);
+            transform: translateX(-5px);
+            box-shadow: 0 0 20px #00ff41,
+                        inset 0 0 20px rgba(0, 255, 65, 0.1);
+            border-color: #00ffff;
+        }
+
+        /* Counter */
+        .image-counter {
+            position: absolute;
+            top: 50%;
+            right: 3rem;
+            transform: translateY(-50%);
+            font-size: 8rem;
+            font-weight: 700;
+            color: rgba(0, 255, 65, 0.1);
+            z-index: 1;
+            user-select: none;
+            font-family: 'Share Tech Mono', monospace;
+        }
+
+        /* Loading Animation */
+        .loading {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: #0a0a0a;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            z-index: 10000;
+            transition: opacity 0.5s ease;
+        }
+
+        .loader {
+            width: 60px;
+            height: 60px;
+            border: 4px solid rgba(0, 255, 65, 0.1);
+            border-top: 4px solid #00ff41;
+            border-radius: 0;
+            animation: spin 1s linear infinite;
+            margin-bottom: 2rem;
+            box-shadow: 0 0 20px #00ff41;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        .loading-text {
+            font-size: 1.8rem;
+            color: rgba(0, 255, 65, 0.8);
+            font-family: 'Share Tech Mono', monospace;
+        }
+
+        .loading-text::after {
+            content: '';
+            animation: loading-dots 1.5s infinite;
+        }
+
+        @keyframes loading-dots {
+            0%, 20% { content: '.'; }
+            40% { content: '..'; }
+            60%, 100% { content: '...'; }
+        }
+
+        /* Progress Bar */
+        .progress-container {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 4px;
+            background: rgba(0, 255, 65, 0.1);
+            z-index: 10;
+        }
+
+        .progress-bar {
+            height: 100%;
+            background: #00ff41;
+            width: 0%;
+            transition: width 0.3s ease;
+            box-shadow: 0 0 10px #00ff41;
+        }
+
+        /* Binary Counter */
+        .binary-counter {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            font-family: 'Share Tech Mono', monospace;
+            color: #00ff41;
+            font-size: 14px;
+            z-index: 10000;
+            background: rgba(0, 0, 0, 0.7);
+            padding: 10px;
+            border: 1px solid #00ff41;
+        }
+
+        /* Data Stream Effect */
+        .data-stream {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: -1;
+            opacity: 0.05;
+        }
+
+        /* Cyber Text Effect */
+        .cyber-text {
+            background: linear-gradient(45deg, #00ff41, #00ffff, #ff00ff, #00ff41);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            background-size: 300% 300%;
+            animation: cyber-gradient 4s ease infinite;
+        }
+
+        @keyframes cyber-gradient {
+            0%, 100% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+        }
+
+        /* Terminal Typing Effect */
+        .typing {
+            display: inline-block;
+            overflow: hidden;
+            border-right: 2px solid #00ff41;
+            white-space: nowrap;
+            animation: typing 3.5s steps(40, end), blink 1s infinite;
+        }
+
+        @keyframes typing {
+            from { width: 0 }
+            to { width: 100% }
+        }
+
+        @keyframes blink {
+            from, to { border-color: transparent }
+            50% { border-color: #00ff41 }
+        }
+
+        /* Glitch Effect */
+        .glitch {
+            position: relative;
+            animation: glitch-skew 4s infinite linear alternate-reverse;
+        }
+
+        .glitch::before,
+        .glitch::after {
+            content: attr(data-text);
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            clip: rect(0, 0, 0, 0);
+        }
+
+        .glitch::before {
+            left: 2px;
+            text-shadow: -2px 0 #ff00ff;
+            animation: glitch-anim 5s infinite linear alternate-reverse;
+        }
+
+        .glitch::after {
+            left: -2px;
+            text-shadow: -2px 0 #00ffff;
+            animation: glitch-anim2 1s infinite linear alternate-reverse;
+        }
+
+        @keyframes glitch-anim {
+            0% { clip: rect(31px, 9999px, 94px, 0); }
+            10% { clip: rect(112px, 9999px, 76px, 0); }
+            20% { clip: rect(85px, 9999px, 77px, 0); }
+            30% { clip: rect(27px, 9999px, 97px, 0); }
+            40% { clip: rect(64px, 9999px, 98px, 0); }
+            50% { clip: rect(111px, 9999px, 114px, 0); }
+            60% { clip: rect(25px, 9999px, 115px, 0); }
+            70% { clip: rect(39px, 9999px, 53px, 0); }
+            80% { clip: rect(77px, 9999px, 34px, 0); }
+            90% { clip: rect(79px, 9999px, 86px, 0); }
+            100% { clip: rect(75px, 9999px, 5px, 0); }
+        }
+
+        @keyframes glitch-anim2 {
+            0% { clip: rect(65px, 9999px, 119px, 0); }
+            10% { clip: rect(52px, 9999px, 101px, 0); }
+            20% { clip: rect(79px, 9999px, 85px, 0); }
+            30% { clip: rect(84px, 9999px, 37px, 0); }
+            40% { clip: rect(26px, 9999px, 24px, 0); }
+            50% { clip: rect(6px, 9999px, 64px, 0); }
+            60% { clip: rect(36px, 9999px, 72px, 0); }
+            70% { clip: rect(120px, 9999px, 99px, 0); }
+            80% { clip: rect(89px, 9999px, 98px, 0); }
+            90% { clip: rect(17px, 9999px, 33px, 0); }
+            100% { clip: rect(75px, 9999px, 22px, 0); }
+        }
+
+        /* Responsive Design */
+        @media (max-width: 1200px) {
+            .gallery-container {
+                grid-template-columns: 1fr 350px;
+            }
+            
+            .large-display {
+                min-height: 500px;
+            }
+        }
+
+        @media (max-width: 992px) {
+            .gallery-container {
+                grid-template-columns: 1fr;
+                grid-template-rows: 1fr auto;
+                height: auto;
+                min-height: 100vh;
+            }
+            
+            .large-display {
+                height: 60vh;
+                min-height: 400px;
+            }
+            
+            .thumbnail-scroll {
+                height: 300px;
+                flex-direction: row;
+                overflow-x: auto;
+                overflow-y: hidden;
+            }
+            
+            .thumbnail-item {
+                flex: 0 0 250px;
+                height: 100px;
+            }
+            
+            .thumbnail-content {
+                flex-direction: column;
+                text-align: center;
+            }
+            
+            .thumbnail-img {
+                width: 60px;
+                height: 60px;
+            }
+            
+            .thumbnail-text {
+                display: none;
+            }
+            
+            .image-counter {
+                font-size: 6rem;
+            }
+        }
+
+        @media (max-width: 576px) {
+            .gallery-container {
+                padding: 1rem;
+                gap: 1rem;
+            }
+            
+            .gallery-title {
+                font-size: 2.5rem;
+            }
+            
+            .large-display {
+                height: 50vh;
+                min-height: 300px;
+            }
+            
+            .image-title {
+                font-size: 2rem;
+            }
+            
+            .image-desc {
+                font-size: 1.4rem;
+            }
+            
+            .controls {
+                bottom: 1rem;
+                right: 1rem;
+            }
+            
+            .back-btn {
+                top: 1rem;
+                right: 1rem;
+            }
+            
+            .gallery-header {
+                top: 1rem;
+                left: 1rem;
+            }
+        }
+
+        /* Network Lines */
+        .network-lines {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: -1;
+            opacity: 0.1;
+        }
+
+        .line {
+            position: absolute;
+            background: linear-gradient(to right, transparent, #00ff41, transparent);
+            animation: line-move 10s linear infinite;
+        }
+
+        @keyframes line-move {
+            0% { transform: translateX(-100%); }
+            100% { transform: translateX(100%); }
+        }
+    </style>
+</head>
+<body>
+    <!-- Matrix Canvas -->
+    <canvas id="matrixCanvas"></canvas>
+    <div class="scanlines"></div>
+    <div class="data-stream" id="dataStream"></div>
+    <div class="network-lines" id="networkLines"></div>
+    
+    <!-- Binary Clock -->
+    <div class="binary-counter" id="binaryCounter">0000 0000 0000</div>
+
+    <!-- Loading Screen -->
+    <div class="loading" id="loadingScreen">
+        <div class="loader"></div>
+        <div class="loading-text">INITIALIZING GALLERY_SYSTEM</div>
+        <div style="margin-top: 2rem; font-size: 1.4rem; color: rgba(0, 255, 65, 0.6); font-family: 'Share Tech Mono';">
+            > ENCRYPTING DATA_STREAMS...<br>
+            > LOADING CYBER_IMAGES...<br>
+            > ESTABLISHING SECURE_CONNECTION...
+        </div>
+    </div>
+
+    <!-- Gallery Header -->
+    <div class="gallery-header">
+        <h1 class="gallery-title glitch" data-text="CYBER_GALLERY">CYBER_GALLERY</h1>
+        <p class="gallery-subtitle typing">SYSTEM_STATUS: ONLINE > IMAGES_LOADED: 09 > SECURITY: LEVEL_9</p>
+    </div>
+
+    <!-- Back Button -->
+    <div class="back-btn">
+        <a href="index.html" class="cyber-back-btn">
+            <i class='bx bx-arrow-back'></i>
+            <span>RETURN_TO_MAINFRAME</span>
+        </a>
+    </div>
+
+    <!-- Main Gallery Container -->
+    <main class="gallery-container" id="galleryContainer">
+        <!-- Large Image Display (Left) -->
+        <div class="large-display cyber-terminal" id="largeDisplay">
+            <div class="image-counter" id="imageCounter">01</div>
+            <img src="" alt="" class="main-image" id="mainImage">
+            <div class="image-info" id="imageInfo">
+                <span class="image-category" id="imageCategory">CATEGORY</span>
+                <h2 class="image-title cyber-text" id="imageTitle">IMAGE_TITLE</h2>
+                <p class="image-desc" id="imageDesc">IMAGE_DESCRIPTION_WILL_APPEAR_HERE</p>
+            </div>
+            
+            <!-- Auto-Scroll Indicator -->
+            <div class="auto-scroll-indicator">
+                <div class="indicator-dot"></div>
+                <span>AUTO_SCROLL_ACTIVE</span>
+            </div>
+        </div>
+
+        <!-- Thumbnail Scroll Area (Right) -->
+        <div class="thumbnail-scroll cyber-terminal" id="thumbnailScroll">
+            <!-- Thumbnails will be inserted by JavaScript -->
+        </div>
+    </main>
+
+    <!-- Controls -->
+    <div class="controls">
+        <button class="cyber-btn" id="playPauseBtn" title="TOGGLE_AUTO_SCROLL">
+            <i class='bx bx-pause' id="playIcon"></i>
+        </button>
+        <button class="cyber-btn" id="speedBtn" title="CHANGE_SPEED">
+            <i class='bx bx-timer'></i>
+        </button>
+        <button class="cyber-btn" id="prevBtn" title="PREVIOUS_IMAGE">
+            <i class='bx bx-chevron-left'></i>
+        </button>
+        <button class="cyber-btn" id="nextBtn" title="NEXT_IMAGE">
+            <i class='bx bx-chevron-right'></i>
+        </button>
+    </div>
+
+    <!-- Progress Bar -->
+    <div class="progress-container">
+        <div class="progress-bar" id="progressBar"></div>
+    </div>
+
+    <script>
+        class CyberGallery {
+            constructor() {
+                this.currentIndex = 0;
+                this.isPlaying = true;
+                this.scrollInterval = null;
+                this.scrollSpeed = 3000;
+                this.scrollDirection = 'down';
+                this.isThumbnailScrolling = false;
+                this.thumbnailScrollTimer = null;
+                this.matrixChars = '01{}[]<>/*-+@#$%&ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789';
+                
+                this.init();
+            }
+
+            init() {
+                this.initMatrixEffect();
+                this.initNetworkLines();
+                this.hideLoading();
+                this.renderThumbnails();
+                this.setupEventListeners();
+                this.startAutoScroll();
+                this.showImage(0);
+                this.startBinaryClock();
+            }
+
+            initMatrixEffect() {
+                const canvas = document.getElementById('matrixCanvas');
+                const ctx = canvas.getContext('2d');
+                canvas.width = window.innerWidth;
+                canvas.height = window.innerHeight;
+
+                const fontSize = 14;
+                const columns = canvas.width / fontSize;
+                const drops = Array(Math.floor(columns)).fill(1);
+
+                const drawMatrix = () => {
+                    ctx.fillStyle = 'rgba(10, 10, 10, 0.04)';
+                    ctx.fillRect(0, 0, canvas.width, canvas.height);
+                    
+                    ctx.fillStyle = '#00ff41';
+                    ctx.font = `${fontSize}px 'Share Tech Mono'`;
+                    
+                    for(let i = 0; i < drops.length; i++) {
+                        const char = this.matrixChars[Math.floor(Math.random() * this.matrixChars.length)];
+                        ctx.fillText(char, i * fontSize, drops[i] * fontSize);
+                        
+                        if(drops[i] * fontSize > canvas.height && Math.random() > 0.975) {
+                            drops[i] = 0;
+                        }
+                        drops[i]++;
+                    }
+                };
+
+                setInterval(drawMatrix, 35);
+            }
+
+            initNetworkLines() {
+                const container = document.getElementById('networkLines');
+                for(let i = 0; i < 20; i++) {
+                    const line = document.createElement('div');
+                    line.className = 'line';
+                    line.style.top = `${Math.random() * 100}%`;
+                    line.style.height = '1px';
+                    line.style.width = `${Math.random() * 50 + 50}%`;
+                    line.style.animationDuration = `${Math.random() * 10 + 10}s`;
+                    line.style.animationDelay = `${Math.random() * 5}s`;
+                    container.appendChild(line);
+                }
+            }
+
+            hideLoading() {
+                setTimeout(() => {
+                    document.getElementById('loadingScreen').style.opacity = '0';
+                    setTimeout(() => {
+                        document.getElementById('loadingScreen').style.display = 'none';
+                        document.getElementById('galleryContainer').classList.add('active');
+                    }, 500);
+                }, 2000);
+            }
+
+            startBinaryClock() {
+                const updateClock = () => {
+                    const now = new Date();
+                    const hours = now.getHours().toString(2).padStart(6, '0');
+                    const minutes = now.getMinutes().toString(2).padStart(6, '0');
+                    const seconds = now.getSeconds().toString(2).padStart(6, '0');
+                    document.getElementById('binaryCounter').textContent = `${hours} ${minutes} ${seconds}`;
+                };
+                setInterval(updateClock, 1000);
+                updateClock();
+            }
+
+            renderThumbnails() {
+                const container = document.getElementById('thumbnailScroll');
+                container.innerHTML = '';
+                
+                this.galleryData.forEach((item, index) => {
+                    const thumbnail = this.createThumbnail(item, index);
+                    container.appendChild(thumbnail);
+                });
+                
+                this.startThumbnailAutoScroll();
+            }
+
+            createThumbnail(item, index) {
+                const div = document.createElement('div');
+                div.className = `thumbnail-item ${index === 0 ? 'active' : ''}`;
+                div.dataset.index = index;
+                
+                div.innerHTML = `
+                    <div class="thumbnail-content">
+                        <img src="${item.image}" alt="${item.title}" class="thumbnail-img" 
+                             onerror="this.src='https://images.unsplash.com/photo-1550745165-9bc0b252726f?ixlib=rb-4.0.3&auto=format&fit=crop&w=600&q=80'">
+                        <div class="thumbnail-text">
+                            <h4 class="thumbnail-title">${item.title.replace(/ /g, '_').toUpperCase()}</h4>
+                            <div class="thumbnail-category">
+                                <i class='bx bx-category'></i>
+                                ${item.category.toUpperCase()}
+                            </div>
+                        </div>
+                    </div>
+                `;
+                
+                div.addEventListener('click', () => {
+                    this.showImage(index);
+                    this.resetAutoScroll();
+                });
+                
+                return div;
+            }
+
+            showImage(index) {
+                this.currentIndex = index;
+                const item = this.galleryData[index];
+                
+                const mainImage = document.getElementById('mainImage');
+                const imageInfo = document.getElementById('imageInfo');
+                
+                mainImage.classList.remove('active');
+                imageInfo.classList.remove('active');
+                
+                setTimeout(() => {
+                    mainImage.src = item.image;
+                    mainImage.alt = item.title;
+                    
+                    document.getElementById('imageTitle').textContent = item.title.replace(/ /g, '_').toUpperCase();
+                    document.getElementById('imageCategory').textContent = item.category.toUpperCase();
+                    document.getElementById('imageDesc').textContent = item.description;
+                    document.getElementById('imageCounter').textContent = 
+                        String(index + 1).padStart(2, '0');
+                    
+                    setTimeout(() => {
+                        mainImage.classList.add('active');
+                        setTimeout(() => {
+                            imageInfo.classList.add('active');
+                        }, 300);
+                    }, 100);
+                    
+                    mainImage.onerror = () => {
+                        mainImage.src = 'https://images.unsplash.com/photo-1550745165-9bc0b252726f?ixlib=rb-4.0.3&auto=format&fit=crop&w=600&q=80';
+                    };
+                }, 300);
+                
+                const progress = ((index + 1) / this.galleryData.length) * 100;
+                document.getElementById('progressBar').style.width = `${progress}%`;
+                
+                document.querySelectorAll('.thumbnail-item').forEach((thumb, i) => {
+                    thumb.classList.toggle('active', i === index);
+                });
+                
+                this.scrollThumbnailIntoView(index);
+                this.createGlitchEffect();
+            }
+
+            createGlitchEffect() {
+                const titles = document.querySelectorAll('.image-title, .thumbnail-title');
+                titles.forEach(title => {
+                    title.style.animation = 'none';
+                    setTimeout(() => {
+                        title.style.animation = 'glitch-skew 0.5s';
+                    }, 10);
+                });
+            }
+
+            scrollThumbnailIntoView(index) {
+                const container = document.getElementById('thumbnailScroll');
+                const thumbnails = container.querySelectorAll('.thumbnail-item');
+                
+                if (thumbnails[index]) {
+                    this.isThumbnailScrolling = true;
+                    clearTimeout(this.thumbnailScrollTimer);
+                    
+                    const thumbnail = thumbnails[index];
+                    const scrollTop = thumbnail.offsetTop - container.offsetTop - 
+                                     (container.clientHeight / 2) + (thumbnail.clientHeight / 2);
+                    
+                    container.scrollTo({
+                        top: scrollTop,
+                        behavior: 'smooth'
+                    });
+                    
+                    this.thumbnailScrollTimer = setTimeout(() => {
+                        this.isThumbnailScrolling = false;
+                    }, 1500);
+                }
+            }
+
+            startThumbnailAutoScroll() {
+                const container = document.getElementById('thumbnailScroll');
+                let scrollPosition = 0;
+                const scrollStep = 1;
+                const maxScroll = container.scrollHeight - container.clientHeight;
+                
+                setInterval(() => {
+                    if (!this.isThumbnailScrolling && this.isPlaying) {
+                        if (this.scrollDirection === 'down') {
+                            scrollPosition += scrollStep;
+                            if (scrollPosition >= maxScroll) {
+                                this.scrollDirection = 'up';
+                            }
+                        } else {
+                            scrollPosition -= scrollStep;
+                            if (scrollPosition <= 0) {
+                                this.scrollDirection = 'down';
+                            }
+                        }
+                        
+                        container.scrollTop = scrollPosition;
+                    }
+                }, 20);
+            }
+
+            startAutoScroll() {
+                if (this.scrollInterval) {
+                    clearInterval(this.scrollInterval);
+                }
+                
+                this.scrollInterval = setInterval(() => {
+                    if (this.isPlaying) {
+                        this.nextImage();
+                    }
+                }, this.scrollSpeed);
+            }
+
+            nextImage() {
+                let nextIndex = this.currentIndex + 1;
+                if (nextIndex >= this.galleryData.length) {
+                    nextIndex = 0;
+                }
+                this.showImage(nextIndex);
+            }
+
+            prevImage() {
+                let prevIndex = this.currentIndex - 1;
+                if (prevIndex < 0) {
+                    prevIndex = this.galleryData.length - 1;
+                }
+                this.showImage(prevIndex);
+            }
+
+            togglePlayPause() {
+                this.isPlaying = !this.isPlaying;
+                const icon = document.getElementById('playIcon');
+                
+                if (this.isPlaying) {
+                    icon.className = 'bx bx-pause';
+                    this.startAutoScroll();
+                    this.showNotification('AUTO_SCROLL: ENABLED');
+                } else {
+                    icon.className = 'bx bx-play';
+                    if (this.scrollInterval) {
+                        clearInterval(this.scrollInterval);
+                    }
+                    this.showNotification('AUTO_SCROLL: DISABLED');
+                }
+            }
+
+            changeSpeed() {
+                if (this.scrollSpeed === 3000) {
+                    this.scrollSpeed = 2000;
+                    this.showNotification('SPEED: 2S_PER_IMAGE');
+                } else if (this.scrollSpeed === 2000) {
+                    this.scrollSpeed = 1000;
+                    this.showNotification('SPEED: 1S_PER_IMAGE');
+                } else {
+                    this.scrollSpeed = 3000;
+                    this.showNotification('SPEED: 3S_PER_IMAGE');
+                }
+                
+                this.resetAutoScroll();
+            }
+
+            resetAutoScroll() {
+                if (this.isPlaying) {
+                    if (this.scrollInterval) {
+                        clearInterval(this.scrollInterval);
+                    }
+                    this.startAutoScroll();
+                }
+            }
+
+            showNotification(message) {
+                const notification = document.createElement('div');
+                notification.className = 'notification';
+                notification.textContent = `> ${message}`;
+                notification.style.cssText = `
+                    position: fixed;
+                    top: 100px;
+                    right: 20px;
+                    background: rgba(0, 0, 0, 0.85);
+                    color: #00ff41;
+                    padding: 1rem 2rem;
+                    border-radius: 0;
+                    font-size: 1.4rem;
+                    font-family: 'Share Tech Mono';
+                    z-index: 1000;
+                    opacity: 0;
+                    transform: translateX(50px);
+                    transition: all 0.3s ease;
+                    border: 1px solid #00ff41;
+                    box-shadow: 0 0 20px #00ff41;
+                `;
+                
+                document.body.appendChild(notification);
+                
+                setTimeout(() => {
+                    notification.style.opacity = '1';
+                    notification.style.transform = 'translateX(0)';
+                }, 10);
+                
+                setTimeout(() => {
+                    notification.style.opacity = '0';
+                    notification.style.transform = 'translateX(50px)';
+                    
+                    setTimeout(() => {
+                        document.body.removeChild(notification);
+                    }, 300);
+                }, 2000);
+            }
+
+            setupEventListeners() {
+                document.getElementById('playPauseBtn').addEventListener('click', () => {
+                    this.togglePlayPause();
+                });
+                
+                document.getElementById('speedBtn').addEventListener('click', () => {
+                    this.changeSpeed();
+                });
+                
+                document.getElementById('prevBtn').addEventListener('click', () => {
+                    this.prevImage();
+                    this.resetAutoScroll();
+                });
+                
+                document.getElementById('nextBtn').addEventListener('click', () => {
+                    this.nextImage();
+                    this.resetAutoScroll();
+                });
+                
+                document.addEventListener('keydown', (e) => {
+                    switch(e.key) {
+                        case 'ArrowLeft':
+                            this.prevImage();
+                            this.resetAutoScroll();
+                            break;
+                        case 'ArrowRight':
+                        case ' ':
+                            this.nextImage();
+                            this.resetAutoScroll();
+                            break;
+                        case 'p':
+                        case 'P':
+                            this.togglePlayPause();
+                            break;
+                    }
+                });
+                
+                const thumbnailScroll = document.getElementById('thumbnailScroll');
+                thumbnailScroll.addEventListener('wheel', (e) => {
+                    if (e.deltaY !== 0) {
+                        this.isThumbnailScrolling = true;
+                        clearTimeout(this.thumbnailScrollTimer);
+                        
+                        this.thumbnailScrollTimer = setTimeout(() => {
+                            this.isThumbnailScrolling = false;
+                        }, 2000);
+                    }
+                });
+                
+                let touchStartY = 0;
+                thumbnailScroll.addEventListener('touchstart', (e) => {
+                    touchStartY = e.touches[0].clientY;
+                    this.isThumbnailScrolling = true;
+                    clearTimeout(this.thumbnailScrollTimer);
+                });
+                
+                thumbnailScroll.addEventListener('touchend', () => {
+                    this.thumbnailScrollTimer = setTimeout(() => {
+                        this.isThumbnailScrolling = false;
+                    }, 2000);
+                });
+                
+                const largeDisplay = document.getElementById('largeDisplay');
+                largeDisplay.addEventListener('mouseenter', () => {
+                    if (this.isPlaying) {
+                        this.togglePlayPause();
+                    }
+                });
+                
+                largeDisplay.addEventListener('mouseleave', () => {
+                    if (!this.isPlaying) {
+                        this.togglePlayPause();
+                    }
+                });
+                
+                window.addEventListener('resize', () => {
+                    const canvas = document.getElementById('matrixCanvas');
+                    canvas.width = window.innerWidth;
+                    canvas.height = window.innerHeight;
+                });
+            }
+
+            galleryData = [
+                {
+                    id: 1,
+                    title: "Mardi Trekking Adventure",
+                    category: "Adventure",
+                    description: "Beautiful moments from Mardi trekking expedition. Capturing the essence of Himalayan beauty.",
+                    image: "img/about.jpg"
+                },
+                {
+                    id: 2,
+                    title: "David Falls Expedition",
+                    category: "Nature",
+                    description: "Memorable moments with coordinator sir at the majestic David Falls in Pokhara.",
+                    image: "img/coordinater sir .jpeg"
+                },
+                {
+                    id: 3,
+                    title: "Temple Team Gathering",
+                    category: "Team",
+                    description: "Our team's spiritual moment at Bindabasini Temple, creating unforgettable memories.",
+                    image: "img/our half team.jpeg"
+                },
+                {
+                    id: 4,
+                    title: "Patriotic High Camp",
+                    category: "Patriotic",
+                    description: "Proud moment with National Flag at high camp, showcasing Nepali spirit and pride.",
+                    image: "img/pic with national flag in high camp.jpeg"
+                },
+                {
+                    id: 5,
+                    title: "Maya Devi Temple",
+                    category: "Spiritual",
+                    description: "Peaceful and serene moments at Maya Devi Temple, the birthplace of Lord Buddha.",
+                    image: "img/mayadevi temple.jpeg"
+                },
+                {
+                    id: 6,
+                    title: "David Falls Romance",
+                    category: "Personal",
+                    description: "Beautiful romantic moments captured at David Falls with loved ones.",
+                    image: "img/couple pic.jpg"
+                },
+                {
+                    id: 7,
+                    title: "Creative Logo Designs",
+                    category: "Design",
+                    description: "Collection of professionally designed logos showcasing creativity and branding expertise.",
+                    image: "img/logo.jpg"
+                },
+                {
+                    id: 8,
+                    title: "Mountain Adventure",
+                    category: "Landscape",
+                    description: "Pic in High camp",
+                    image: "img/adventure.jpg"
+                },
+                {
+                    id: 9,
+                    title: "Group Expedition",
+                    category: "Team",
+                    description: "High camp in group pic",
+                    image: "img/group pic.jpg"
+                },
+                {
+                    id: 10,
+                    title: "Annapurna Vista",
+                    category: "Nature",
+                    description: "High camp in looking there",
+                    image: "img/Arnapurna.jpg"
+                }
+            ];
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            const gallery = new CyberGallery();
+            
+            const style = document.createElement('style');
+            style.textContent = `
+                .thumbnail-item {
+                    transition: all 0.5s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+                }
+                
+                .thumbnail-item.active {
+                    animation: activePulse 2s infinite alternate;
+                }
+                
+                @keyframes activePulse {
+                    from {
+                        box-shadow: 0 10px 30px rgba(0, 255, 65, 0.3);
+                    }
+                    to {
+                        box-shadow: 0 10px 50px rgba(0, 255, 65, 0.6);
+                    }
+                }
+                
+                .main-image {
+                    transition: all 1s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+                }
+            `;
+            document.head.appendChild(style);
+        });
+
+        window.addEventListener('mousemove', (e) => {
+            const largeDisplay = document.getElementById('largeDisplay');
+            const mainImage = document.getElementById('mainImage');
+            
+            const x = (e.clientX / window.innerWidth - 0.5) * 10;
+            const y = (e.clientY / window.innerHeight - 0.5) * 10;
+            
+            if (mainImage.classList.contains('active')) {
+                mainImage.style.transform = `scale(1.02) translate(${x}px, ${y}px)`;
+            }
+        });
+
+        document.getElementById('largeDisplay').addEventListener('mouseleave', () => {
+            document.getElementById('mainImage').style.transform = 'scale(1)';
+        });
+
+        const glitchInterval = setInterval(() => {
+            const titles = document.querySelectorAll('.gallery-title, .image-title');
+            titles.forEach(title => {
+                if (Math.random() > 0.7) {
+                    title.style.animation = 'none';
+                    setTimeout(() => {
+                        title.style.animation = 'glitch-skew 0.3s';
+                    }, 10);
+                }
+            });
+        }, 3000);
+    </script>
+</body>
+</html>
